@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">متجري الحديث</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <div id="auth-overlay" class="auth-overlay">
+        <div class="auth-box">
+            <h2 class="auth-title" id="auth-store-name">أهلاً بك 👋</h2>
+            <p class="auth-subtitle">سجل الدخول للمتابعة</p>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="toggleAuthMode('login')">دخول</button>
+                <button class="auth-tab" onclick="toggleAuthMode('register')">جديد</button>
+            </div>
+            
+            <form id="login-form" class="auth-form active-form">
+                <input type="text" id="l-user" class="input-field" placeholder="اسم المستخدم" required>
+                <input type="password" id="l-pass" class="input-field" placeholder="كلمة المرور" required>
+                <button type="submit" class="btn-primary">تسجيل الدخول</button>
+            </form>
+            
+            <form id="reg-form" class="auth-form">
+                <input type="text" id="r-name" class="input-field" placeholder="الاسم الظاهر" required>
+                <input type="text" id="r-user" class="input-field" placeholder="اسم المستخدم" required>
+                <input type="password" id="r-pass" class="input-field" placeholder="كلمة المرور" required>
+                <button type="submit" class="btn-primary">إنشاء حساب</button>
+            </form>
+            
+            <p class="admin-link" onclick="adminLogin()">دخول الإدارة (للموظفين)</p>
+        </div>
+    </div>
+
+    <div id="app" style="display:none;">
+        <header id="main-header">
+            <div class="brand">
+                <img id="header-logo" src="" alt="Logo" class="store-logo" style="display:none;">
+                <h1 id="store-title">ModernShop</h1>
+            </div>
+            <nav class="nav-actions">
+                <button class="icon-btn cart-btn-style" onclick="openCart()">
+                    🛒 <span id="cart-count" class="cart-badge">0</span>
+                </button>
+                
+                <div class="user-profile-container">
+                    <div id="user-avatar" class="user-avatar" onclick="toggleUserMenu()">
+                        <span id="avatar-letter">A</span>
+                    </div>
+                    <div id="user-dropdown" class="user-dropdown">
+                        <div class="dropdown-header">
+                            <span id="dropdown-name">اسم المستخدم</span>
+                            <small>مستخدم نشط</small>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <button class="dropdown-item logout" onclick="logout()">
+                            تسجيل خروج 🚪
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <main>
+            <section id="admin-panel" class="admin-panel">
+                <div class="admin-header">
+                    <h3>🛠 لوحة التحكم</h3>
+                    <div class="admin-tabs">
+                        <button onclick="switchAdminTab('products')" class="admin-tab-btn active">المنتجات</button>
+                        <button onclick="switchAdminTab('orders')" class="admin-tab-btn">الطلبات (الفواتير)</button>
+                        <button onclick="switchAdminTab('settings')" class="admin-tab-btn">المظهر والألوان</button>
+                    </div>
+                </div>
+
+                <div id="admin-products" class="admin-content active">
+                    <div class="stat-card">📦 عدد المنتجات: <span id="products-count-stat">0</span></div>
+                    <div class="admin-controls" style="margin-top:15px;">
+                        <input type="text" id="new-p-name" class="input-field" placeholder="اسم المنتج">
+                        <input type="number" id="new-p-price" class="input-field" placeholder="السعر">
+                        <input type="text" id="new-p-img" class="input-field" placeholder="رابط صورة المنتج">
+                        <button onclick="addNewProduct()" class="btn-primary full-width">+ نشر المنتج</button>
+                    </div>
+                </div>
+
+                <div id="admin-orders" class="admin-content" style="display:none;">
+                    <h4>📋 الفواتير الواردة</h4>
+                    <p style="font-size:0.9rem; color:#666; margin-bottom:15px;">هنا تظهر طلبات العملاء لتجهيزها.</p>
+                    <div id="orders-list" class="orders-grid"></div>
+                    <button onclick="clearAllOrders()" class="btn-danger-outline" style="margin-top:20px;">مسح سجل الطلبات</button>
+                </div>
+
+                <div id="admin-settings" class="admin-content" style="display:none;">
+                    <h4>🎨 إعدادات المتجر العامة</h4>
+                    
+                    <div class="settings-grid">
+                        <div class="input-group full-width">
+                            <label>رابط صورة الخلفية للموقع</label>
+                            <input type="text" id="set-bg" class="input-field" placeholder="رابط صورة...">
+                        </div>
+                        <div class="input-group">
+                            <label>اسم المتجر</label>
+                            <input type="text" id="set-name" class="input-field">
+                        </div>
+                         <div class="input-group">
+                            <label>رابط اللوجو</label>
+                            <input type="text" id="set-logo" class="input-field">
+                        </div>
+                    </div>
+
+                    <hr class="divider">
+                    
+                    <h4>🖌️ التحكم بالألوان والشفافية (العناصر الرئيسية)</h4>
+                    <div class="color-controls-grid">
+                        <div class="control-box">
+                            <label>خلفية الشريط العلوي (Header)</label>
+                            <div class="flex-row">
+                                <input type="color" id="set-header-color" class="color-picker">
+                                <input type="range" id="set-header-opacity" min="0" max="100" class="range-slider">
+                            </div>
+                            <small>الشفافية: <span id="val-header-op">100%</span></small>
+                        </div>
+
+                        <div class="control-box">
+                            <label>خلفية البطاقات العامة</label>
+                            <div class="flex-row">
+                                <input type="color" id="set-card-color" class="color-picker">
+                                <input type="range" id="set-card-opacity" min="0" max="100" class="range-slider">
+                            </div>
+                            <small>الشفافية: <span id="val-card-op">100%</span></small>
+                        </div>
+
+                        <div class="control-box">
+                            <label>اللون الأساسي (أزرار/عناوين)</label>
+                            <input type="color" id="set-primary-color" class="color-picker full-w">
+                        </div>
+                        <div class="control-box">
+                            <label>لون نصوص اسم المتجر</label>
+                            <input type="color" id="set-name-color" class="color-picker full-w">
+                        </div>
+                    </div>
+
+                    <hr class="divider">
+
+                    <h4>🎛️ تخصيص العناصر الدقيق</h4>
+                    <div class="color-controls-grid">
+                        
+                        <div class="control-box" style="border-color: var(--danger);">
+                            <label>🔢 لون عداد السلة (الرقم)</label>
+                            <div style="display:flex; flex-direction:column; gap:10px;">
+                                <div class="flex-row">
+                                    <span style="font-size:0.8rem;">الخلفية:</span>
+                                    <input type="color" id="set-badge-bg" class="color-picker" style="flex:1;">
+                                </div>
+                                <div class="flex-row">
+                                    <span style="font-size:0.8rem;">الرقم:</span>
+                                    <input type="color" id="set-badge-text" class="color-picker" style="flex:1;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="control-box" style="border-color: var(--primary);">
+                            <label>خلفية أيقونات الهيدر (العربة/الشخص)</label>
+                            <div class="flex-row">
+                                <input type="color" id="set-icon-bg-color" class="color-picker">
+                                <input type="range" id="set-icon-opacity" min="0" max="100" class="range-slider">
+                            </div>
+                            <small>الشفافية: <span id="val-icon-op">50%</span></small>
+                        </div>
+
+                        <div class="control-box" style="border-color: var(--primary);">
+                            <label>خلفية سلة المشتريات (Popup)</label>
+                            <div class="flex-row">
+                                <input type="color" id="set-cart-bg-color" class="color-picker">
+                                <input type="range" id="set-cart-opacity" min="0" max="100" class="range-slider">
+                            </div>
+                            <small>الشفافية: <span id="val-cart-op">100%</span></small>
+                        </div>
+
+                        <div class="control-box" style="border-color: var(--primary);">
+                            <label>خلفية أزرار المنتج (أضف للسلة)</label>
+                            <div class="flex-row">
+                                <input type="color" id="set-prod-btn-color" class="color-picker">
+                                <input type="range" id="set-prod-btn-opacity" min="0" max="100" class="range-slider">
+                            </div>
+                            <small>الشفافية: <span id="val-prod-btn-op">100%</span></small>
+                        </div>
+                    </div>
+                    <hr class="divider">
+
+                    <h4>🔗 أيقونات التواصل</h4>
+                    <div class="icon-manager">
+                        <input type="text" id="new-social-img" class="input-field" placeholder="رابط الصورة">
+                        <input type="text" id="new-social-link" class="input-field" placeholder="الرابط">
+                        <button onclick="addSocialIcon()" class="btn-primary">إضافة</button>
+                    </div>
+                    <div id="admin-social-icons-list" class="icons-list-admin"></div>
+
+                    <button onclick="saveThemeSettings()" class="btn-primary full-width" style="margin-top:25px;">حفظ كل التعديلات 💾</button>
+                </div>
+            </section>
+
+            <section class="controls-section">
+                <div class="search-box">
+                    <input type="text" id="search-inp" placeholder="ابحث عن منتج..." onkeyup="filterProducts()">
+                </div>
+            </section>
+
+            <div id="products-grid" class="products-grid"></div>
+        </main>
+        
+        <footer class="store-footer">
+            <div id="footer-social-container" class="footer-icons social-area"></div>
+            <p class="copy-right">جميع الحقوق محفوظة &copy; <span id="footer-year">2025</span></p>
+        </footer>
+
+        <div id="bulk-bar" class="bulk-bar">
+            <span>تم تحديد <b id="select-count">0</b> منتج</span>
+            <button onclick="deleteSelectedPermanent()" class="bulk-btn">حذف نهائي 🗑️</button>
+        </div>
+    </div>
+
+    <div id="cart-modal" class="modal-overlay">
+        <div class="modal-body">
+            <div class="modal-header">
+                <h3>سلة المشتريات</h3>
+                <button onclick="closeCart()" class="close-modal-btn">&times;</button>
+            </div>
+            <div class="cart-split">
+                <div class="cart-list" id="cart-items"></div>
+                <div class="cart-checkout">
+                    <h4 class="checkout-title">ملخص الطلب</h4>
+                    <div class="checkout-total">
+                        <span>المجموع:</span>
+                        <span id="cart-total">0</span> ريال
+                    </div>
+                    <div class="payment-method">
+                        <label>طريقة الدفع</label>
+                        <select id="pay-method" class="input-field">
+                            <option value="بطاقة ائتمان">بطاقة ائتمان 💳</option>
+                            <option value="عند الاستلام">عند الاستلام 💵</option>
+                            <option value="تحويل بنكي">تحويل بنكي 🏦</option>
+                        </select>
+                    </div>
+                    <button onclick="checkout()" class="btn-primary checkout-btn">إرسال الطلب للمدير ✅</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
